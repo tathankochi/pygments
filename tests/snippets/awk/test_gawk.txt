@@ -1,0 +1,121 @@
+---input---
+@namespace "sorted"
+@load "inplace"
+BEGINFILE { FPAT = "[a-z]+" }
+func visit(f, x) {
+    switch (x) {
+    case /^a/: return @f(x)
+    default: return awk::toupper(x)
+    }
+}
+BEGIN {
+    re = @/x+/
+    print "b" |& "sort"
+    "sort" |& getline line
+}
+
+---tokens---
+'@namespace'  Keyword.Namespace
+' '           Text
+'"sorted"'    Literal.String.Double
+'\n'          Text
+
+'@load'       Keyword.Namespace
+' '           Text
+'"inplace"'   Literal.String.Double
+'\n'          Text
+
+'BEGINFILE'   Name.Builtin
+' '           Text
+'{'           Punctuation
+' '           Text
+'FPAT'        Name.Builtin
+' '           Text
+'='           Operator
+' '           Text
+'"[a-z]+"'    Literal.String.Double
+' '           Text
+'}'           Punctuation
+'\n'          Text
+
+'func'        Keyword.Declaration
+' '           Text
+'visit'       Name.Other
+'('           Punctuation
+'f'           Name.Other
+','           Punctuation
+' '           Text
+'x'           Name.Other
+')'           Punctuation
+' '           Text
+'{'           Punctuation
+'\n    '      Text
+'switch'      Keyword
+' '           Text
+'('           Punctuation
+'x'           Name.Other
+')'           Punctuation
+' '           Text
+'{'           Punctuation
+'\n    '      Text
+'case'        Keyword
+' '           Text
+'/^a/'        Literal.String.Regex
+':'           Operator
+' '           Text
+'return'      Keyword
+' '           Text
+'@'           Operator
+'f'           Name.Other
+'('           Punctuation
+'x'           Name.Other
+')'           Punctuation
+'\n    '      Text
+'default'     Keyword
+':'           Operator
+' '           Text
+'return'      Keyword
+' '           Text
+'awk'         Name.Namespace
+'::'          Punctuation
+'toupper'     Keyword.Reserved
+'('           Punctuation
+'x'           Name.Other
+')'           Punctuation
+'\n    '      Text
+'}'           Punctuation
+'\n'          Text
+
+'}'           Punctuation
+'\n'          Text
+
+'BEGIN'       Name.Builtin
+' '           Text
+'{'           Punctuation
+'\n    '      Text
+'re'          Name.Other
+' '           Text
+'='           Operator
+' '           Text
+'@'           Operator
+'/x+/'        Literal.String.Regex
+'\n    '      Text
+'print'       Keyword.Reserved
+' '           Text
+'"b"'         Literal.String.Double
+' '           Text
+'|&'          Operator
+' '           Text
+'"sort"'      Literal.String.Double
+'\n    '      Text
+'"sort"'      Literal.String.Double
+' '           Text
+'|&'          Operator
+' '           Text
+'getline'     Keyword.Reserved
+' '           Text
+'line'        Name.Other
+'\n'          Text
+
+'}'           Punctuation
+'\n'          Text

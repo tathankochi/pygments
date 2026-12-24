@@ -1,0 +1,24 @@
+---input---
+$1 ~ \
+    /a|b/ && $2 { print }
+
+---tokens---
+'$'           Operator
+'1'           Literal.Number.Integer
+' '           Text
+'~'           Operator
+' '           Text
+'\\\n    '    Text
+'/a|b/'       Literal.String.Regex
+' '           Text
+'&&'          Operator
+' '           Text
+'$'           Operator
+'2'           Literal.Number.Integer
+' '           Text
+'{'           Punctuation
+' '           Text
+'print'       Keyword.Reserved
+' '           Text
+'}'           Punctuation
+'\n'          Text
