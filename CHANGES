@@ -639,6 +639,10 @@ Version 2.22.0
   * Perl: Support escaped delimiters in quote-like operators, such as
     ``q(a \) b)`` and ``q/a\/b/``, and indented here-documents (``<<~EOT``)
     (#3764)
+  * Perl: Lex the quote-like operators (``m``, ``qr``, ``s``, ``tr``, ``y``,
+    ``q``, ``qq``, ``qw``, ``qx``) with any delimiter, nested brackets and
+    whitespace before the delimiter, and don't lex methods and hash keys with
+    these names as strings
   * PHP: Recognize comments and heredocs right after an operator
     (``$a=<<<EOT``), end a single-line comment at ``?>``
   * PHP: Lex binary numbers such as ``0b101``, octal numbers with the ``0o``
