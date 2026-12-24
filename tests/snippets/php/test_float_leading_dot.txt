@@ -1,0 +1,68 @@
+---input---
+<?php
+$a = [.5, .5e-1_0, -.2_5];
+$b=.5+$a[0]*.25;
+$c = 'a'.$b.'c' . 1.5.'d';
+$d .= f(...$a);
+
+---tokens---
+'<?php'       Comment.Preproc
+'\n'          Text
+
+'$a'          Name.Variable
+' '           Text
+'='           Operator
+' '           Text
+'['           Punctuation
+'.5'          Literal.Number.Float
+','           Punctuation
+' '           Text
+'.5e-1_0'     Literal.Number.Float
+','           Punctuation
+' '           Text
+'-'           Operator
+'.2_5'        Literal.Number.Float
+'];'          Punctuation
+'\n'          Text
+
+'$b'          Name.Variable
+'='           Operator
+'.5'          Literal.Number.Float
+'+'           Operator
+'$a'          Name.Variable
+'['           Punctuation
+'0'           Literal.Number.Integer
+']'           Punctuation
+'*'           Operator
+'.25'         Literal.Number.Float
+';'           Punctuation
+'\n'          Text
+
+'$c'          Name.Variable
+' '           Text
+'='           Operator
+' '           Text
+"'a'"         Literal.String.Single
+'.'           Operator
+'$b'          Name.Variable
+'.'           Operator
+"'c'"         Literal.String.Single
+' '           Text
+'.'           Operator
+' '           Text
+'1.5'         Literal.Number.Float
+'.'           Operator
+"'d'"         Literal.String.Single
+';'           Punctuation
+'\n'          Text
+
+'$d'          Name.Variable
+' '           Text
+'.='          Operator
+' '           Text
+'f'           Name.Other
+'('           Punctuation
+'...'         Operator
+'$a'          Name.Variable
+');'          Punctuation
+'\n'          Text

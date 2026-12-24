@@ -204,9 +204,11 @@ class PhpLexer(RegexLexer):
             (r'/\*.*?(?:\*/|\Z)', Comment.Multiline),
             (r'(->|::)(\s*)(' + _ident_nons + ')',
              bygroups(Operator, Text, Name.Attribute)),
-            # stop before a comment or a heredoc
+            # a number that starts with a dot, it is otherwise seen as an operator
+            (r'\.\d+(?:_\d+)*(?:e[+-]?\d+(?:_\d+)*)?', Number.Float),
+            # stop before a comment, a heredoc or such a number
             (r'[~!%^&*+=|:.<>/@-]'
-             r'(?:(?!//|/\*|<<<[\'"]?(?:[_a-z]|[^\x00-\x7f]))[~!%^&*+=|:.<>/@-])*',
+             r'(?:(?!//|/\*|\.\d|<<<[\'"]?(?:[_a-z]|[^\x00-\x7f]))[~!%^&*+=|:.<>/@-])*',
              Operator),
             (r'\?', Operator),  # don't add to the charclass above!
             (r'[\[\]{}();,]+', Punctuation),
@@ -234,8 +236,7 @@ class PhpLexer(RegexLexer):
             (r'\$\{', Name.Variable, 'variablevariable'),
             (r'\$+' + _ident_inner, Name.Variable),
             (_ident_inner, Name.Other),
-            (r'(\d+(?:_\d+)*\.(?:\d+(?:_\d+)*)?|\.\d+(?:_\d+)*)'
-             r'(e[+-]?\d+(?:_\d+)*)?', Number.Float),
+            (r'\d+(?:_\d+)*\.(?:\d+(?:_\d+)*)?(e[+-]?\d+(?:_\d+)*)?', Number.Float),
             (r'\d+(?:_\d+)*e[+-]?\d+(?:_\d+)*', Number.Float),
             (r'0[o_]?[0-7]+(?:_[0-7]+)*', Number.Oct),
             (r'0x[a-f0-9]+(?:_[a-f0-9]+)*', Number.Hex),
@@ -276,7 +277,8 @@ class PhpLexer(RegexLexer):
         'string': [
             (r'"', String.Double, '#pop'),
             (r'[^{$"\\]+', String.Double),
-            (r'\\([nrt"$\\]|[0-7]{1,3}|x[0-9a-f]{1,2})', String.Escape),
+            (r'\\((?-i:[nrtvef"$\\])|(?-i:u)\{[0-9a-f]+\}|[0-7]{1,3}|x[0-9a-f]{1,2})',
+             String.Escape),
             (r'\$' + _ident_nons + r'(\[\S+?\]|->' + _ident_nons + ')?',
              String.Interpol),
             (r'(\{\$\{)(.*?)(\}\})',

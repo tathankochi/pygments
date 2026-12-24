@@ -238,6 +238,8 @@ Version 2.22.0
   * PHP: Lex binary numbers such as ``0b101``, which were read as an integer
     and a name, octal numbers with the ``0o`` prefix, and numbers with ``_``
     separators such as ``1_000`` and ``0x1F_FF``
+  * PHP: Recognize the escapes ``\e``, ``\f``, ``\v`` and ``\u{...}`` in strings,
+    and lex a number that starts with a dot, such as ``.5``, as one token
   * PostScript: Lex immediately evaluated names such as ``//name`` as one token
     (#1487, #3264)
   * Protocol Buffer: Lex strings with escaped quotes as one token, and a

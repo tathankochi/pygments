@@ -1,0 +1,47 @@
+---input---
+<?php
+"\n\r\t\v\e\f\\\$\"\0\101\x41\X4a\u{1F600}";
+"App\Tests\Entity\Name\Report\u{zz}\u0041";
+
+---tokens---
+'<?php'       Comment.Preproc
+'\n'          Text
+
+'"'           Literal.String.Double
+'\\n'         Literal.String.Escape
+'\\r'         Literal.String.Escape
+'\\t'         Literal.String.Escape
+'\\v'         Literal.String.Escape
+'\\e'         Literal.String.Escape
+'\\f'         Literal.String.Escape
+'\\\\'        Literal.String.Escape
+'\\$'         Literal.String.Escape
+'\\"'         Literal.String.Escape
+'\\0'         Literal.String.Escape
+'\\101'       Literal.String.Escape
+'\\x41'       Literal.String.Escape
+'\\X4a'       Literal.String.Escape
+'\\u{1F600}'  Literal.String.Escape
+'"'           Literal.String.Double
+';'           Punctuation
+'\n'          Text
+
+'"'           Literal.String.Double
+'App'         Literal.String.Double
+'\\'          Literal.String.Double
+'Tests'       Literal.String.Double
+'\\'          Literal.String.Double
+'Entity'      Literal.String.Double
+'\\'          Literal.String.Double
+'Name'        Literal.String.Double
+'\\'          Literal.String.Double
+'Report'      Literal.String.Double
+'\\'          Literal.String.Double
+'u'           Literal.String.Double
+'{'           Literal.String.Double
+'zz}'         Literal.String.Double
+'\\'          Literal.String.Double
+'u0041'       Literal.String.Double
+'"'           Literal.String.Double
+';'           Punctuation
+'\n'          Text
