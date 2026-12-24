@@ -1,0 +1,140 @@
+---input---
+$n =~ m| ^ \s* (\S+) |x;
+$n =~ m{^[a-f\d]{8}$}x;
+$s =~ s,([%;?]),esc($1),eg;
+$s =~ s{%([0-9a-f]{2})}
+       {chr(hex($1))}gie;
+$s =~ s#a#b#r;
+($t = $s) =~ tr/a-z/A-Z/;
+$s =~ y[a-z] [A-Z];
+my $re = qr/a\/b/i;
+my @l = qw (a b);
+print q(a\)b), qq'c';
+
+---tokens---
+'$'           Name.Variable
+'n'           Name.Variable
+' '           Text.Whitespace
+'=~'          Operator
+' '           Text.Whitespace
+'m'           Literal.String.Regex
+'| ^ \\s* (\\S+) |x' Literal.String.Regex
+';'           Punctuation
+'\n'          Text.Whitespace
+
+'$'           Name.Variable
+'n'           Name.Variable
+' '           Text.Whitespace
+'=~'          Operator
+' '           Text.Whitespace
+'m'           Literal.String.Regex
+'{'           Literal.String.Regex
+'^[a-f\\d]'   Literal.String.Regex
+'{'           Literal.String.Regex
+'8'           Literal.String.Regex
+'}'           Literal.String.Regex
+'$'           Literal.String.Regex
+'}'           Literal.String.Regex
+'x'           Literal.String.Regex
+';'           Punctuation
+'\n'          Text.Whitespace
+
+'$'           Name.Variable
+'s'           Name.Variable
+' '           Text.Whitespace
+'=~'          Operator
+' '           Text.Whitespace
+'s,([%;?]),esc($1),eg' Literal.String.Regex
+';'           Punctuation
+'\n'          Text.Whitespace
+
+'$'           Name.Variable
+'s'           Name.Variable
+' '           Text.Whitespace
+'=~'          Operator
+' '           Text.Whitespace
+'s'           Literal.String.Regex
+'{'           Literal.String.Regex
+'%([0-9a-f]'  Literal.String.Regex
+'{'           Literal.String.Regex
+'2'           Literal.String.Regex
+'}'           Literal.String.Regex
+')'           Literal.String.Regex
+'}'           Literal.String.Regex
+'\n       '   Text.Whitespace
+'{chr(hex($1))}gie' Literal.String.Regex
+';'           Punctuation
+'\n'          Text.Whitespace
+
+'$'           Name.Variable
+'s'           Name.Variable
+' '           Text.Whitespace
+'=~'          Operator
+' '           Text.Whitespace
+'s#a#b#r'     Literal.String.Regex
+';'           Punctuation
+'\n'          Text.Whitespace
+
+'('           Punctuation
+'$'           Name.Variable
+'t'           Name.Variable
+' '           Text.Whitespace
+'='           Operator
+' '           Text.Whitespace
+'$'           Name.Variable
+'s'           Name.Variable
+')'           Punctuation
+' '           Text.Whitespace
+'=~'          Operator
+' '           Text.Whitespace
+'tr/a-z/A-Z/' Literal.String.Regex
+';'           Punctuation
+'\n'          Text.Whitespace
+
+'$'           Name.Variable
+'s'           Name.Variable
+' '           Text.Whitespace
+'=~'          Operator
+' '           Text.Whitespace
+'y[a-z] '     Literal.String.Regex
+'[A-Z]'       Literal.String.Regex
+';'           Punctuation
+'\n'          Text.Whitespace
+
+'my'          Keyword
+' '           Text.Whitespace
+'$'           Name.Variable
+'re'          Name.Variable
+' '           Text.Whitespace
+'='           Operator
+' '           Text.Whitespace
+'qr'          Literal.String.Regex
+'/a\\/b/i'    Literal.String.Regex
+';'           Punctuation
+'\n'          Text.Whitespace
+
+'my'          Keyword
+' '           Text.Whitespace
+'@'           Name.Variable
+'l'           Name.Variable
+' '           Text.Whitespace
+'='           Operator
+' '           Text.Whitespace
+'qw ('        Literal.String.Other
+'a b'         Literal.String.Other
+')'           Literal.String.Other
+';'           Punctuation
+'\n'          Text.Whitespace
+
+'print'       Keyword
+' '           Text.Whitespace
+'q('          Literal.String.Other
+'a'           Literal.String.Other
+'\\)'         Literal.String.Other
+'b'           Literal.String.Other
+')'           Literal.String.Other
+','           Punctuation
+' '           Text.Whitespace
+"qq'c'"       Literal.String.Other
+';'           Punctuation
+'\n'          Text.Whitespace

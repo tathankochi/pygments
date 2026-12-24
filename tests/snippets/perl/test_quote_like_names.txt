@@ -1,0 +1,107 @@
+---input---
+$h->{s} = $h->{q};
+$o->s; $o->m(1); Foo::y(2);
+my %h = (s => 1, y=>2, q => 3);
+my $size = -s "file";
+
+---tokens---
+'$'           Name.Variable
+'h'           Name.Variable
+'-'           Operator
+'>'           Operator
+'{'           Punctuation
+''            Name
+'s'           Name
+'}'           Punctuation
+' '           Text.Whitespace
+'='           Operator
+' '           Text.Whitespace
+'$'           Name.Variable
+'h'           Name.Variable
+'-'           Operator
+'>'           Operator
+'{'           Punctuation
+''            Name
+'q'           Name
+'}'           Punctuation
+';'           Punctuation
+'\n'          Text.Whitespace
+
+'$'           Name.Variable
+'o'           Name.Variable
+'-'           Operator
+'>'           Operator
+''            Name
+'s'           Name
+';'           Punctuation
+' '           Text.Whitespace
+'$'           Name.Variable
+'o'           Name.Variable
+'-'           Operator
+'>'           Operator
+''            Name
+'m'           Name
+'('           Punctuation
+'1'           Literal.Number.Integer
+')'           Punctuation
+';'           Punctuation
+' '           Text.Whitespace
+''            Name
+'Foo::'       Name.Namespace
+''            Name
+'y'           Name
+'('           Punctuation
+'2'           Literal.Number.Integer
+')'           Punctuation
+';'           Punctuation
+'\n'          Text.Whitespace
+
+'my'          Keyword
+' '           Text.Whitespace
+'%'           Name.Variable
+'h'           Name.Variable
+' '           Text.Whitespace
+'='           Operator
+' '           Text.Whitespace
+'('           Punctuation
+''            Name
+'s'           Name
+' '           Text.Whitespace
+'='           Operator
+'>'           Operator
+' '           Text.Whitespace
+'1'           Literal.Number.Integer
+','           Punctuation
+' '           Text.Whitespace
+''            Name
+'y'           Name
+'='           Operator
+'>'           Operator
+'2'           Literal.Number.Integer
+','           Punctuation
+' '           Text.Whitespace
+''            Name
+'q'           Name
+' '           Text.Whitespace
+'='           Operator
+'>'           Operator
+' '           Text.Whitespace
+'3'           Literal.Number.Integer
+')'           Punctuation
+';'           Punctuation
+'\n'          Text.Whitespace
+
+'my'          Keyword
+' '           Text.Whitespace
+'$'           Name.Variable
+'size'        Name.Variable
+' '           Text.Whitespace
+'='           Operator
+' '           Text.Whitespace
+'-'           Operator
+''            Name
+'s'           Name
+' '           Text.Whitespace
+'"file"'      Literal.String
+';'           Punctuation
+'\n'          Text.Whitespace

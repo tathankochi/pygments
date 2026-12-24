@@ -232,6 +232,10 @@ Version 2.22.0
   * Perl: Lex the modulus operators ``%`` and ``%=`` as operators and not as the
     sigil of a hash, and recognize all special variables such as ``$^V``,
     ``%^H``, ``${^GLOBAL_PHASE}`` and ``%+``
+  * Perl: Lex the quote-like operators (``m``, ``qr``, ``s``, ``tr``, ``y``,
+    ``q``, ``qq``, ``qw``, ``qx``) with any delimiter, nested brackets and
+    whitespace before the delimiter, and don't lex methods and hash keys with
+    these names as strings
   * PHP: Recognize comments and heredocs right after an operator
     (``$a=<<<EOT``), end a single-line comment at ``?>``, and extend a comment
     without an end to the end of the text

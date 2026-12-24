@@ -32,20 +32,19 @@ class PerlLexer(RegexLexer):
     version_added = ''
 
     flags = re.DOTALL | re.MULTILINE
+    # Before a quote-like operator: a method, a function in a package or called
+    # with &, or the file test -s are not such an operator.
+    _quote = r'(?<!->|::)(?<![\w&\\-])'
+    # Text up to the next delimiter, which can be anything but a bracket. A space
+    # before the delimiter is allowed, but only accepted for the common ones.
+    _delim = r'(?:\s+(?=[/!|\'"]))?([^\w\s\\()\[\]{}<>=])'
+    _until_delim = r'(?:\\.|(?!\1)[^\\])*\1'
+    # Text in brackets without nested brackets.
+    _brackets = (r'(?:\{(?:\\.|[^{}\\])*\}|\((?:\\.|[^()\\])*\)|'
+                 r'\[(?:\\.|[^\[\]\\])*\]|<(?:\\.|[^<>\\])*>)')
+
     # TODO: give this to a perl guy who knows how to parse perl...
     tokens = {
-        'balanced-regex': [
-            (r'/(\\\\|\\[^\\]|[^\\/])*/[egimosx]*', String.Regex, '#pop'),
-            (r'!(\\\\|\\[^\\]|[^\\!])*![egimosx]*', String.Regex, '#pop'),
-            (r'\\(\\\\|[^\\])*\\[egimosx]*', String.Regex, '#pop'),
-            (r'\{(\\\\|\\[^\\]|[^\\}])*\}[egimosx]*', String.Regex, '#pop'),
-            (r'<(\\\\|\\[^\\]|[^\\>])*>[egimosx]*', String.Regex, '#pop'),
-            (r'\[(\\\\|\\[^\\]|[^\\\]])*\][egimosx]*', String.Regex, '#pop'),
-            (r'\((\\\\|\\[^\\]|[^\\)])*\)[egimosx]*', String.Regex, '#pop'),
-            (r'@(\\\\|\\[^\\]|[^\\@])*@[egimosx]*', String.Regex, '#pop'),
-            (r'%(\\\\|\\[^\\]|[^\\%])*%[egimosx]*', String.Regex, '#pop'),
-            (r'\$(\\\\|\\[^\\]|[^\\$])*\$[egimosx]*', String.Regex, '#pop'),
-        ],
         'root': [
             (r'\A#!.+?$', Comment.Hashbang),
             (r'#.*?$', Comment.Single),
@@ -59,25 +58,17 @@ class PerlLexer(RegexLexer):
             (r'(format)(\s+)(\w+)(\s*)(=)(\s*\n)',
              bygroups(Keyword, Whitespace, Name, Whitespace, Punctuation, Whitespace), 'format'),
             (r'(eq|lt|gt|le|ge|ne|not|and|or|cmp)\b', Operator.Word),
-            # common delimiters
-            (r's/(\\\\|\\[^\\]|[^\\/])*/(\\\\|\\[^\\]|[^\\/])*/[egimosx]*',
-                String.Regex),
-            (r's!(?:\\[\s\S]|[^\\!])*!(?:\\[\s\S]|[^\\!])*![egimosx]*', String.Regex),
-            (r's\\(\\\\|[^\\])*\\(\\\\|[^\\])*\\[egimosx]*', String.Regex),
-            (r's@(\\\\|\\[^\\]|[^\\@])*@(\\\\|\\[^\\]|[^\\@])*@[egimosx]*',
-                String.Regex),
-            (r's%(\\\\|\\[^\\]|[^\\%])*%(\\\\|\\[^\\]|[^\\%])*%[egimosx]*',
-                String.Regex),
-            # balanced delimiters
-            (r's\{(\\\\|\\[^\\]|[^\\}])*\}\s*', String.Regex, 'balanced-regex'),
-            (r's<(\\\\|\\[^\\]|[^\\>])*>\s*', String.Regex, 'balanced-regex'),
-            (r's\[(\\\\|\\[^\\]|[^\\\]])*\]\s*', String.Regex,
-                'balanced-regex'),
-            (r's\((\\\\|\\[^\\]|[^\\)])*\)\s*', String.Regex,
-                'balanced-regex'),
-
+            # quote-like operators with a regex or a transliteration
+            (_quote + r'(?:s|tr|y)\s*' + _brackets + r'\s*', String.Regex,
+             'regex-part'),
+            (_quote + r'(?:s|tr|y)(?=\s*[{(\[<])', String.Regex,
+             ('regex-part', 'regex-part')),
+            (_quote + r'(?:s|tr|y)' + _delim + _until_delim * 2 + r'[a-z]*',
+             String.Regex),
+            (_quote + r'(?:s|tr|y)\\[^\\]*\\[^\\]*\\[a-z]*', String.Regex),
             (r'm?/(\\\\|\\[^\\]|[^\\/\n])*/[gcimosx]*', String.Regex),
-            (r'm(?=[/!\\{<\[(@%$])', String.Regex, 'balanced-regex'),
+            (_quote + r'(?:m|qr)(?=\s*[{(\[<]|\\[^\\]*\\|' + _delim +
+             _until_delim + r')', String.Regex, 'regex-part'),
             (r'((?<==~)|(?<=\())\s*/(\\\\|\\[^\\]|[^\\/])*/[gcimosx]*',
                 String.Regex),
             (r'\s+', Whitespace),
@@ -130,11 +121,11 @@ class PerlLexer(RegexLexer):
             (r'"(\\\\|\\[^\\]|[^"\\])*"', String),
             (r'`(\\\\|\\[^\\]|[^`\\])*`', String.Backtick),
             (r'<([^\s<>]+)>', String.Regex),
-            (r'(q|qq|qw|qr|qx)\{', String.Other, 'cb-string'),
-            (r'(q|qq|qw|qr|qx)\(', String.Other, 'rb-string'),
-            (r'(q|qq|qw|qr|qx)\[', String.Other, 'sb-string'),
-            (r'(q|qq|qw|qr|qx)<', String.Other, 'lt-string'),
-            (r'(q|qq|qw|qr|qx)([\W_])[\s\S]*?\2', String.Other),
+            (_quote + r'q[qwx]?\s*\{', String.Other, 'cb-string'),
+            (_quote + r'q[qwx]?\s*\(', String.Other, 'rb-string'),
+            (_quote + r'q[qwx]?\s*\[', String.Other, 'sb-string'),
+            (_quote + r'q[qwx]?\s*<', String.Other, 'lt-string'),
+            (_quote + r'q[qwx]?' + _delim + _until_delim, String.Other),
             (r'(package)(\s+)([a-zA-Z_]\w*(?:::[a-zA-Z_]\w*)*)',
              bygroups(Keyword, Whitespace, Name.Namespace)),
             (r'(use|require|no)(\s+)([a-zA-Z_]\w*(?:::[a-zA-Z_]\w*)*)',
@@ -190,21 +181,59 @@ class PerlLexer(RegexLexer):
             (r'\\', String.Other),
             (r'\(', String.Other, 'rb-string'),
             (r'\)', String.Other, '#pop'),
-            (r'[^()]+', String.Other)
+            (r'[^()\\]+', String.Other)
         ],
         'sb-string': [
             (r'\\[\[\]\\]', String.Other),
             (r'\\', String.Other),
             (r'\[', String.Other, 'sb-string'),
             (r'\]', String.Other, '#pop'),
-            (r'[^\[\]]+', String.Other)
+            (r'[^\[\]\\]+', String.Other)
         ],
         'lt-string': [
             (r'\\[<>\\]', String.Other),
             (r'\\', String.Other),
             (r'<', String.Other, 'lt-string'),
             (r'>', String.Other, '#pop'),
-            (r'[^<>]+', String.Other)
+            (r'[^<>\\]+', String.Other)
+        ],
+        # the text of m{} or one of the two of s{}{}
+        'regex-part': [
+            (r'\s+', Whitespace),
+            (r'(?<=\s)#[^\n]*', Comment.Single),
+            (_brackets + r'[a-z]*', String.Regex, '#pop'),
+            (r'\{', String.Regex, ('#pop', 'regex-flags', 'cb-regex')),
+            (r'\(', String.Regex, ('#pop', 'regex-flags', 'rb-regex')),
+            (r'\[', String.Regex, ('#pop', 'regex-flags', 'sb-regex')),
+            (r'<', String.Regex, ('#pop', 'regex-flags', 'lt-regex')),
+            (r'\\[^\\]*\\[a-z]*', String.Regex, '#pop'),
+            (_delim + _until_delim + r'[a-z]*', String.Regex, '#pop'),
+            default('#pop'),
+        ],
+        'regex-flags': [
+            (r'[a-z]+', String.Regex, '#pop'),
+            default('#pop'),
+        ],
+        # nested brackets
+        'cb-regex': [
+            (r'(\\.|[^{}\\])+', String.Regex),
+            (r'\{', String.Regex, '#push'),
+            (r'\}', String.Regex, '#pop'),
+        ],
+        'rb-regex': [
+            (r'(\\.|[^()\\])+', String.Regex),
+            (r'\(', String.Regex, '#push'),
+            (r'\)', String.Regex, '#pop'),
+        ],
+        'sb-regex': [
+            (r'(\\.|[^\[\]\\])+', String.Regex),
+            (r'\[', String.Regex, '#push'),
+            (r'\]', String.Regex, '#pop'),
+        ],
+        'lt-regex': [
+            (r'(\\.|[^<>\\])+', String.Regex),
+            (r'<', String.Regex, '#push'),
+            (r'>', String.Regex, '#pop'),
         ],
         'end-part': [
             (r'.+', Comment.Preproc, '#pop')
