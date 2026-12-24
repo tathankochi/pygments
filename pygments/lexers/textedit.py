@@ -34,6 +34,7 @@ class AwkLexer(RegexLexer):
     tokens = {
         'commentsandwhitespace': [
             (r'\s+', Text),
+            (r'\\\n\s*', Text),
             (r'#.*$', Comment.Single)
         ],
         'slashstartsregex': [
@@ -49,22 +50,36 @@ class AwkLexer(RegexLexer):
         'root': [
             (r'^(?=[\s/])', Text, 'slashstartsregex'),
             include('commentsandwhitespace'),
-            (r'\+\+|--|\|[|&]|&&|in\b|\$|!?~|\?|:|'
+            # gawk: directives, namespaces, indirect calls and regex constants
+            (r'@(include|load|namespace)\b', Keyword.Namespace),
+            (r'([a-zA-Z_]\w*)(::)', bygroups(Name.Namespace, Punctuation)),
+            (r'@', Operator, 'slashstartsregex'),
+            (r'(\d+\.\d*|\.\d+)([eE][-+]?\d+)?|\d+[eE][-+]?\d+', Number.Float),
+            (r'\+\+|--|\|\||\|&|&&|in\b|\$|!?~|\?|:|'
              r'(\*\*|[-<>+*%\^/!=|])=?', Operator, 'slashstartsregex'),
             (r'[{(\[;,]', Punctuation, 'slashstartsregex'),
             (r'[})\].]', Punctuation),
-            (r'(break|continue|do|while|exit|for|if|else|'
-             r'return)\b', Keyword, 'slashstartsregex'),
-            (r'function\b', Keyword.Declaration, 'slashstartsregex'),
-            (r'(atan2|cos|exp|int|log|rand|sin|sqrt|srand|gensub|gsub|index|'
-             r'length|match|split|sprintf|sub|substr|tolower|toupper|close|'
-             r'fflush|getline|next|nextfile|print|printf|strftime|systime|'
-             r'delete|system)\b', Keyword.Reserved),
-            (r'(ARGC|ARGIND|ARGV|BEGIN|CONVFMT|ENVIRON|END|ERRNO|FIELDWIDTHS|'
-             r'FILENAME|FNR|FS|IGNORECASE|NF|NR|OFMT|OFS|ORFS|RLENGTH|RS|'
-             r'RSTART|RT|SUBSEP)\b', Name.Builtin),
+            (r'(break|case|continue|default|do|while|exit|for|if|else|'
+             r'return|switch)\b', Keyword, 'slashstartsregex'),
+            (r'func(tion)?\b', Keyword.Declaration, 'slashstartsregex'),
+            (words((
+                'and', 'asort', 'asorti', 'atan2', 'bindtextdomain', 'close',
+                'compl', 'cos', 'dcgettext', 'dcngettext', 'delete', 'exp',
+                'fflush', 'gensub', 'getline', 'gsub', 'index', 'int',
+                'isarray', 'length', 'log', 'lshift', 'match', 'mkbool',
+                'mktime', 'next', 'nextfile', 'or', 'patsplit', 'print',
+                'printf', 'rand', 'rshift', 'sin', 'split', 'sprintf', 'sqrt',
+                'srand', 'strftime', 'strtonum', 'sub', 'substr', 'system',
+                'systime', 'tolower', 'toupper', 'typeof', 'xor'),
+                suffix=r'\b'), Keyword.Reserved),
+            (words((
+                'ARGC', 'ARGIND', 'ARGV', 'BEGIN', 'BEGINFILE', 'BINMODE',
+                'CONVFMT', 'END', 'ENDFILE', 'ENVIRON', 'ERRNO', 'FIELDWIDTHS',
+                'FILENAME', 'FNR', 'FPAT', 'FS', 'FUNCTAB', 'IGNORECASE',
+                'LINT', 'NF', 'NR', 'OFMT', 'OFS', 'ORS', 'PREC', 'PROCINFO',
+                'RLENGTH', 'ROUNDMODE', 'RS', 'RSTART', 'RT', 'SUBSEP',
+                'SYMTAB', 'TEXTDOMAIN'), suffix=r'\b'), Name.Builtin),
             (r'[$a-zA-Z_]\w*', Name.Other),
-            (r'[0-9][0-9]*\.[0-9]+([eE][0-9]+)?[fd]?', Number.Float),
             (r'0x[0-9a-fA-F]+', Number.Hex),
             (r'[0-9]+', Number.Integer),
             (r'"(\\\\|\\[^\\]|[^"\\])*"', String.Double),

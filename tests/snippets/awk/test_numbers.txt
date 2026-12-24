@@ -1,0 +1,36 @@
+---input---
+BEGIN { ORS = ""; print 1e3, .5, 1., 2.5E-3, 0x1F, 42 }
+
+---tokens---
+'BEGIN'       Name.Builtin
+' '           Text
+'{'           Punctuation
+' '           Text
+'ORS'         Name.Builtin
+' '           Text
+'='           Operator
+' '           Text
+'""'          Literal.String.Double
+';'           Punctuation
+' '           Text
+'print'       Keyword.Reserved
+' '           Text
+'1e3'         Literal.Number.Float
+','           Punctuation
+' '           Text
+'.5'          Literal.Number.Float
+','           Punctuation
+' '           Text
+'1.'          Literal.Number.Float
+','           Punctuation
+' '           Text
+'2.5E-3'      Literal.Number.Float
+','           Punctuation
+' '           Text
+'0x1F'        Literal.Number.Hex
+','           Punctuation
+' '           Text
+'42'          Literal.Number.Integer
+' '           Text
+'}'           Punctuation
+'\n'          Text

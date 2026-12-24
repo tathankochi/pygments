@@ -116,6 +116,10 @@ Version 2.22.0
     escape made the rule match a control character followed by ``C``
   * Awk: Lex the two-way pipe ``|&`` of gawk as an operator (#1450, reported by
     idnsunset)
+  * Awk: Support the syntax of gawk: ``@include`` and other directives,
+    namespaces, indirect calls, regex constants such as ``@/x/``, ``switch``
+    and the missing functions and variables; lex line continuations and more
+    forms of numbers, and recognize ``ORS``
   * Bash: End a comment inside backticks at the closing backtick (#983, #3518)
   * Bash: Highlight history expansion (``!!``, ``!$``, ``!n``, ``!?string?``
     and the other forms from the Bash manual) as interpolation (#2721)
